@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python & DSA Mastery — 700 Questions Tracker</title>
+<meta name="description" content="Track your progress through 200 Python + 500 DSA questions">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐍</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg-deep: #06090f;
+    --bg-panel: #0c1119;
+    --bg-card: #111827;
+    --bg-hover: #1a2234;
+    --border: #1e293b;
+    --border-light: #334155;
+    --text-primary: #e2e8f0;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --text-dim: #475569;
+    --green: #22c55e;
+    --blue: #3b82f6;
+    --purple: #8b5cf6;
+    --pink: #ec4899;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --cyan: #06b6d4;
+    --teal: #14b8a6;
+  }
+  html { background: var(--bg-deep); color: var(--text-primary); }
+  body { font-family: 'IBM Plex Mono', 'Fira Code', monospace; min-height: 100vh; background: var(--bg-deep); -webkit-font-smoothing: antialiased; }
+  #root { min-height: 100vh; }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-deep); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+  ::selection { background: rgba(139,92,246,0.3); }
+  input:focus { outline: none; border-color: var(--purple) !important; box-shadow: 0 0 0 2px rgba(139,92,246,0.15); }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes slideDown { from { opacity: 0; max-height: 0; } to { opacity: 1; max-height: 200px; } }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
+  @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+
+  .fade-in { animation: fadeIn 0.3s ease forwards; }
+  .expand { animation: slideDown 0.25s ease forwards; overflow: hidden; }
+
+  .top-section {
+    background: linear-gradient(160deg, #0a101c 0%, #120e24 40%, #0d1520 100%);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+  .top-inner { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; padding: 20px 20px 10px; }
+
+  .app-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 22px; font-weight: 900;
+    background: linear-gradient(135deg, var(--green), var(--blue), var(--purple), var(--pink));
+    background-size: 300% 300%;
+    animation: shimmer 6s ease infinite;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+  }
+  .app-sub { font-size: 10px; color: var(--text-muted); letter-spacing: 1.5px; margin-top: 3px; font-weight: 600; }
+
+  .tab-row { display: flex; margin: 0 20px; border-bottom: 1px solid var(--border); }
+  .tab-btn {
+    flex: 1; padding: 10px 0; border: none; background: transparent;
+    color: var(--text-muted); cursor: pointer; font-size: 12px;
+    font-weight: 700; font-family: inherit; letter-spacing: 0.3px;
+    border-bottom: 3px solid transparent; transition: all 0.2s;
+  }
+  .tab-btn.active-py { color: var(--green); border-bottom-color: var(--green); }
+  .tab-btn.active-dsa { color: var(--purple); border-bottom-color: var(--purple); }
+
+  .prog-wrap { padding: 12px 20px 14px; }
+  .prog-info { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 5px; color: var(--text-secondary); }
+  .prog-pct { font-weight: 700; color: var(--text-primary); font-size: 12px; }
+  .prog-bar { height: 8px; background: #1a2234; border-radius: 99px; overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 99px; transition: width 0.6s cubic-bezier(0.4,0,0.2,1); }
+  .prog-fill.py { background: linear-gradient(90deg, var(--green), var(--blue)); }
+  .prog-fill.dsa { background: linear-gradient(90deg, var(--purple), var(--pink)); }
+
+  .btn {
+    padding: 6px 12px; border-radius: 7px; border: 1px solid var(--border);
+    background: var(--bg-card); color: var(--text-primary); cursor: pointer;
+    font-size: 11px; font-weight: 600; font-family: inherit; transition: all 0.15s;
+  }
+  .btn:hover { background: var(--bg-hover); border-color: var(--border-light); }
+  .btn.accent { background: var(--blue); border-color: var(--blue); }
+  .btn.danger { color: var(--red); }
+
+  .chip {
+    padding: 4px 10px; border-radius: 99px; border: 1px solid var(--border);
+    background: var(--bg-deep); color: var(--text-muted); cursor: pointer;
+    font-size: 10px; font-weight: 600; font-family: inherit; white-space: nowrap;
+    transition: all 0.15s; display: inline-block;
+  }
+  .chip.active { border-color: currentColor; }
+
+  .search-input {
+    width: 100%; padding: 9px 13px; border-radius: 9px; border: 1px solid var(--border);
+    background: var(--bg-card); color: var(--text-primary); font-size: 12px;
+    font-family: inherit; margin-bottom: 8px; transition: all 0.2s;
+  }
+
+  .q-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 9px;
+    padding: 10px 12px; cursor: pointer; transition: all 0.15s;
+  }
+  .q-card:hover { background: var(--bg-hover); }
+  .q-card.done { background: rgba(34,197,94,0.04); border-color: rgba(34,197,94,0.2); }
+  .q-card.review { background: rgba(245,158,11,0.04); border-color: rgba(245,158,11,0.2); }
+
+  .status-btn {
+    width: 24px; height: 24px; min-width: 24px; border-radius: 7px;
+    border: 2px solid var(--border-light); background: transparent;
+    color: var(--text-muted); cursor: pointer; display: flex;
+    align-items: center; justify-content: center; font-size: 12px;
+    font-weight: 800; padding: 0; margin-top: 1px; transition: all 0.2s;
+  }
+  .status-btn.done { border-color: var(--green); background: var(--green); color: #000; }
+  .status-btn.review { border-color: var(--amber); background: var(--amber); color: #000; }
+
+  .badge {
+    font-size: 9px; padding: 2px 6px; border-radius: 99px;
+    font-weight: 700; letter-spacing: 0.2px;
+  }
+
+  .stat-card {
+    background: var(--bg-card); border-radius: 10px; padding: 13px;
+    border: 1px solid var(--border);
+  }
+  .stat-minibar { height: 4px; background: #1a2234; border-radius: 99px; overflow: hidden; }
+
+  .diff-card {
+    flex: 1 1 130px; background: var(--bg-card); border-radius: 10px;
+    padding: 14px; text-align: center; border: 1px solid var(--border);
+  }
+
+  .empty-state { text-align: center; padding: 40px; color: var(--text-dim); }
+
+  @media (max-width: 600px) {
+    .app-title { font-size: 18px; }
+    .top-inner { padding: 14px 14px 8px; }
+    .tab-row, .prog-wrap { margin-left: 14px; margin-right: 14px; padding-left: 0; padding-right: 0; }
+    .main-content { padding: 10px 14px 20px !important; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useCallback, useMemo } = React;
+
+// ═══════ CATEGORIES ═══════
+const PY_CATS = [
+  {id:"basics",label:"Basics & Syntax",icon:"🐍",color:"#22c55e"},
+  {id:"ds",label:"Data Structures",icon:"📦",color:"#3b82f6"},
+  {id:"oop",label:"OOP Concepts",icon:"🏗️",color:"#a855f7"},
+  {id:"func",label:"Functions & Scope",icon:"⚡",color:"#f59e0b"},
+  {id:"fileio",label:"File I/O & OS",icon:"📁",color:"#ef4444"},
+  {id:"errors",label:"Errors & Exceptions",icon:"🛡️",color:"#ec4899"},
+  {id:"modules",label:"Modules & Packages",icon:"📚",color:"#14b8a6"},
+  {id:"comprehensions",label:"Comprehensions & Generators",icon:"🔄",color:"#6366f1"},
+  {id:"decorators",label:"Decorators & Closures",icon:"🎭",color:"#f97316"},
+  {id:"advanced",label:"Advanced Topics",icon:"🚀",color:"#06b6d4"},
+];
+const DSA_CATS = [
+  {id:"arrays",label:"Arrays",icon:"📊",color:"#22c55e"},
+  {id:"strings",label:"Strings",icon:"🔤",color:"#3b82f6"},
+  {id:"linkedlist",label:"Linked Lists",icon:"🔗",color:"#a855f7"},
+  {id:"stackqueue",label:"Stacks & Queues",icon:"📚",color:"#f59e0b"},
+  {id:"trees",label:"Trees & BST",icon:"🌳",color:"#10b981"},
+  {id:"graphs",label:"Graphs",icon:"🕸️",color:"#ef4444"},
+  {id:"sorting",label:"Sorting & Searching",icon:"🔍",color:"#ec4899"},
+  {id:"dp",label:"Dynamic Programming",icon:"💡",color:"#8b5cf6"},
+  {id:"recursion",label:"Recursion & Backtracking",icon:"🔁",color:"#14b8a6"},
+  {id:"hashing",label:"Hashing & HashMaps",icon:"#️⃣",color:"#f97316"},
+  {id:"heaps",label:"Heaps & Priority Queues",icon:"⛰️",color:"#06b6d4"},
+  {id:"greedy",label:"Greedy Algorithms",icon:"🎯",color:"#84cc16"},
+  {id:"sliding",label:"Sliding Window & Two Pointers",icon:"🪟",color:"#e879f9"},
+  {id:"bits",label:"Bit Manipulation",icon:"🔢",color:"#fbbf24"},
+  {id:"tries",label:"Tries & Advanced DS",icon:"🌐",color:"#2dd4bf"},
+];
+const DIFF = {easy:"Easy",medium:"Medium",hard:"Hard"};
+const DC = {easy:"#22c55e",medium:"#f59e0b",hard:"#ef4444"};
+
+// ═══════ 200 PYTHON QUESTIONS ═══════
+const PY_QS=[
+{id:1,cat:"basics",diff:"easy",q:"What is the difference between `print()` and `return` in Python?"},
+{id:2,cat:"basics",diff:"easy",q:"How do you write a single-line and multi-line comment in Python?"},
+{id:3,cat:"basics",diff:"easy",q:"List Python's basic data types (at least 5)."},
+{id:4,cat:"basics",diff:"easy",q:"Explain `=` vs `==` in Python."},
+{id:5,cat:"basics",diff:"easy",q:"How does `input()` work and what type does it return?"},
+{id:6,cat:"basics",diff:"easy",q:"Difference between `int()`, `float()`, and `str()` conversions?"},
+{id:7,cat:"basics",diff:"easy",q:"Write a program to check if a number is even or odd."},
+{id:8,cat:"basics",diff:"easy",q:"What are f-strings? Compare with `.format()` and `%` formatting."},
+{id:9,cat:"basics",diff:"medium",q:"Explain `is` vs `==` with examples."},
+{id:10,cat:"basics",diff:"medium",q:"What is the ternary operator in Python?"},
+{id:11,cat:"basics",diff:"easy",q:"How do `for` and `while` loops differ?"},
+{id:12,cat:"basics",diff:"easy",q:"What do `break`, `continue`, `pass` do inside loops?"},
+{id:13,cat:"basics",diff:"medium",q:"Explain the walrus operator `:=` with a use case."},
+{id:14,cat:"basics",diff:"easy",q:"How does Python handle indentation?"},
+{id:15,cat:"basics",diff:"medium",q:"Difference between `None`, `False`, `0`, and `''`?"},
+{id:16,cat:"basics",diff:"easy",q:"How to swap two variables without a temp variable?"},
+{id:17,cat:"basics",diff:"medium",q:"Explain short-circuit evaluation with `and`/`or`."},
+{id:18,cat:"basics",diff:"easy",q:"List Python's arithmetic operators including `//` and `%`."},
+{id:19,cat:"basics",diff:"medium",q:"`type()` vs `isinstance()` — when to use which?"},
+{id:20,cat:"basics",diff:"hard",q:"Explain Python memory management: reference counting, GC, `id()`."},
+{id:21,cat:"ds",diff:"easy",q:"Difference between list, tuple, set, and dictionary?"},
+{id:22,cat:"ds",diff:"easy",q:"How to add, remove, access elements in a list?"},
+{id:23,cat:"ds",diff:"easy",q:"Explain list slicing: `a[1:5]`, `a[::-1]`, `a[::2]`."},
+{id:24,cat:"ds",diff:"medium",q:"`.append()` vs `.extend()` vs `.insert()` for lists?"},
+{id:25,cat:"ds",diff:"easy",q:"Why are tuples immutable? Advantages of immutability?"},
+{id:26,cat:"ds",diff:"medium",q:"Explain `namedtuple` from `collections` with example."},
+{id:27,cat:"ds",diff:"easy",q:"How to create a dict? `.keys()`, `.values()`, `.items()`?"},
+{id:28,cat:"ds",diff:"medium",q:"What is `defaultdict` vs regular dictionary?"},
+{id:29,cat:"ds",diff:"medium",q:"Explain `Counter` from `collections` for letter frequencies."},
+{id:30,cat:"ds",diff:"easy",q:"Sets: union, intersection, difference operations?"},
+{id:31,cat:"ds",diff:"medium",q:"What is a `frozenset` and when to use it?"},
+{id:32,cat:"ds",diff:"medium",q:"`deque` from `collections` vs regular list?"},
+{id:33,cat:"ds",diff:"hard",q:"How are Python dicts implemented internally (hash tables)?"},
+{id:34,cat:"ds",diff:"medium",q:"Time complexity of common list operations?"},
+{id:35,cat:"ds",diff:"easy",q:"`sorted()` vs `.sort()` and the `key` parameter?"},
+{id:36,cat:"ds",diff:"medium",q:"Merging dicts in Python 3.9+ vs earlier versions?"},
+{id:37,cat:"ds",diff:"hard",q:"Implement stack and queue using lists. Performance?"},
+{id:38,cat:"ds",diff:"medium",q:"`OrderedDict` — still useful after Python 3.7?"},
+{id:39,cat:"ds",diff:"hard",q:"Explain `heapq` — implement min-heap and max-heap."},
+{id:40,cat:"ds",diff:"medium",q:"Shallow copy vs deep copy with `copy` module examples."},
+{id:41,cat:"oop",diff:"easy",q:"What is a class and object? Create a simple `Car` class."},
+{id:42,cat:"oop",diff:"easy",q:"Explain `__init__` and `self`."},
+{id:43,cat:"oop",diff:"easy",q:"Instance variables vs class variables?"},
+{id:44,cat:"oop",diff:"medium",q:"Inheritance: create `Dog` inheriting from `Animal`."},
+{id:45,cat:"oop",diff:"medium",q:"Multiple inheritance and Method Resolution Order (MRO)?"},
+{id:46,cat:"oop",diff:"medium",q:"Polymorphism with method overriding example."},
+{id:47,cat:"oop",diff:"medium",q:"Encapsulation: `_` and `__` prefixes, name mangling?"},
+{id:48,cat:"oop",diff:"medium",q:"Abstraction with `abc` module?"},
+{id:49,cat:"oop",diff:"medium",q:"`@staticmethod` vs `@classmethod` — when to use each?"},
+{id:50,cat:"oop",diff:"medium",q:"`@property` decorator replacing getters/setters?"},
+{id:51,cat:"oop",diff:"hard",q:"`__new__` vs `__init__` — when to override `__new__`?"},
+{id:52,cat:"oop",diff:"medium",q:"Dunder methods: `__str__`, `__repr__`, `__len__`, `__eq__`?"},
+{id:53,cat:"oop",diff:"hard",q:"Implement the Singleton pattern in Python."},
+{id:54,cat:"oop",diff:"medium",q:"Operator overloading: `__add__` and `__mul__` example."},
+{id:55,cat:"oop",diff:"hard",q:"Descriptors: `__get__`, `__set__`, `__delete__`?"},
+{id:56,cat:"oop",diff:"medium",q:"Composition vs inheritance — when to prefer each?"},
+{id:57,cat:"oop",diff:"hard",q:"Metaclasses: `type` as a metaclass with example."},
+{id:58,cat:"oop",diff:"medium",q:"`__slots__` — memory savings and limitations?"},
+{id:59,cat:"oop",diff:"medium",q:"`@dataclass` to simplify class creation?"},
+{id:60,cat:"oop",diff:"hard",q:"`__getattr__` vs `__getattribute__` vs `__setattr__`?"},
+{id:61,cat:"func",diff:"easy",q:"Define a function — parameters vs arguments?"},
+{id:62,cat:"func",diff:"easy",q:"Default arguments and the mutable default trap?"},
+{id:63,cat:"func",diff:"easy",q:"Explain `*args` and `**kwargs` with examples."},
+{id:64,cat:"func",diff:"medium",q:"Keyword-only and positional-only arguments (PEP 570)?"},
+{id:65,cat:"func",diff:"easy",q:"Lambda functions — when to use and when not to?"},
+{id:66,cat:"func",diff:"medium",q:"`map()`, `filter()`, `reduce()` with examples."},
+{id:67,cat:"func",diff:"medium",q:"LEGB scope rule with nested function examples."},
+{id:68,cat:"func",diff:"medium",q:"`global` keyword — why generally discouraged?"},
+{id:69,cat:"func",diff:"medium",q:"`nonlocal` keyword — how differs from `global`?"},
+{id:70,cat:"func",diff:"medium",q:"First-class functions — passing functions as arguments?"},
+{id:71,cat:"func",diff:"medium",q:"Higher-order functions — provide 2 examples."},
+{id:72,cat:"func",diff:"medium",q:"Recursion: default limit and how to change it?"},
+{id:73,cat:"func",diff:"hard",q:"Memoization: manual implementation and `functools.lru_cache`."},
+{id:74,cat:"func",diff:"medium",q:"`return` vs `yield` — differences?"},
+{id:75,cat:"func",diff:"hard",q:"`functools.partial` — when is it useful?"},
+{id:76,cat:"func",diff:"easy",q:"Docstrings: Google vs NumPy style?"},
+{id:77,cat:"func",diff:"medium",q:"Type hints with `typing` module examples."},
+{id:78,cat:"func",diff:"hard",q:"`functools.wraps` importance in decorators?"},
+{id:79,cat:"func",diff:"medium",q:"Unpacking with `*` and `**` in calls and assignments."},
+{id:80,cat:"func",diff:"hard",q:"Function call overhead and `__call__` dunder?"},
+{id:81,cat:"fileio",diff:"easy",q:"Open, read, close a file — why use `with`?"},
+{id:82,cat:"fileio",diff:"easy",q:"File modes: `r`, `w`, `a`, `r+`, `rb`, `wb`?"},
+{id:83,cat:"fileio",diff:"easy",q:"`read()` vs `readline()` vs `readlines()`?"},
+{id:84,cat:"fileio",diff:"easy",q:"`write()` vs `writelines()`?"},
+{id:85,cat:"fileio",diff:"medium",q:"Read/write CSV with `csv` module?"},
+{id:86,cat:"fileio",diff:"medium",q:"Read/write JSON with `json` module?"},
+{id:87,cat:"fileio",diff:"medium",q:"`os.path` functions: join, exists, isfile, basename, dirname?"},
+{id:88,cat:"fileio",diff:"medium",q:"`pathlib.Path` vs `os.path`?"},
+{id:89,cat:"fileio",diff:"medium",q:"List files: `os.listdir()`, `os.walk()`, `glob.glob()`?"},
+{id:90,cat:"fileio",diff:"medium",q:"Create/rename/delete files with `os` and `shutil`?"},
+{id:91,cat:"fileio",diff:"medium",q:"`pickle` — serialize/deserialize Python objects?"},
+{id:92,cat:"fileio",diff:"hard",q:"Why is pickle insecure? Safer alternatives?"},
+{id:93,cat:"fileio",diff:"medium",q:"Handle large files without loading into memory?"},
+{id:94,cat:"fileio",diff:"medium",q:"`tempfile` module: NamedTemporaryFile, TemporaryDirectory?"},
+{id:95,cat:"fileio",diff:"hard",q:"Read/write binary files (image/audio data)?"},
+{id:96,cat:"fileio",diff:"medium",q:"`configparser` for `.ini` config files?"},
+{id:97,cat:"fileio",diff:"hard",q:"Work with ZIP and TAR archives in Python?"},
+{id:98,cat:"fileio",diff:"medium",q:"File encoding: UTF-8, ASCII, handling errors?"},
+{id:99,cat:"fileio",diff:"hard",q:"`io.StringIO` and `io.BytesIO` for in-memory streams?"},
+{id:100,cat:"fileio",diff:"medium",q:"`subprocess` to run system commands from Python?"},
+{id:101,cat:"errors",diff:"easy",q:"Syntax errors vs exceptions?"},
+{id:102,cat:"errors",diff:"easy",q:"`try`, `except`, `else`, `finally` — explain each."},
+{id:103,cat:"errors",diff:"easy",q:"`raise` — how to manually raise an exception?"},
+{id:104,cat:"errors",diff:"medium",q:"Catch multiple exceptions in one `except` block?"},
+{id:105,cat:"errors",diff:"medium",q:"Exception hierarchy: `BaseException` vs `Exception`?"},
+{id:106,cat:"errors",diff:"medium",q:"Create a custom exception class with real-world example."},
+{id:107,cat:"errors",diff:"medium",q:"`except Exception` vs bare `except:`?"},
+{id:108,cat:"errors",diff:"easy",q:"List 10 common built-in exceptions."},
+{id:109,cat:"errors",diff:"medium",q:"`assert` — when to use and when not to?"},
+{id:110,cat:"errors",diff:"hard",q:"Exception chaining: `raise...from...`, `__cause__` vs `__context__`?"},
+{id:111,cat:"errors",diff:"medium",q:"`logging` module instead of `print()` for debugging?"},
+{id:112,cat:"errors",diff:"medium",q:"`warnings.warn()` and warning filters?"},
+{id:113,cat:"errors",diff:"hard",q:"EAFP vs LBYL — why Python prefers EAFP?"},
+{id:114,cat:"errors",diff:"medium",q:"`traceback` module to format exception traces?"},
+{id:115,cat:"errors",diff:"hard",q:"Context managers handling exceptions via `__enter__`/`__exit__`?"},
+{id:116,cat:"errors",diff:"medium",q:"Exception inside a `finally` block — what happens?"},
+{id:117,cat:"errors",diff:"easy",q:"`IndexError` vs `KeyError` vs `AttributeError` examples?"},
+{id:118,cat:"errors",diff:"hard",q:"`sys.exc_info()` — how and when to use?"},
+{id:119,cat:"errors",diff:"medium",q:"`StopIteration` and its relation to iterators?"},
+{id:120,cat:"errors",diff:"hard",q:"`ExceptionGroup` and `except*` (Python 3.11+)?"},
+{id:121,cat:"modules",diff:"easy",q:"What is a module and how to import one?"},
+{id:122,cat:"modules",diff:"easy",q:"`import module` vs `from module import func`?"},
+{id:123,cat:"modules",diff:"medium",q:"`if __name__ == '__main__':` — why is it used?"},
+{id:124,cat:"modules",diff:"easy",q:"What is a package? Role of `__init__.py`?"},
+{id:125,cat:"modules",diff:"medium",q:"Absolute vs relative imports?"},
+{id:126,cat:"modules",diff:"medium",q:"Module search path and `sys.path`?"},
+{id:127,cat:"modules",diff:"medium",q:"`pip` install, uninstall, list packages?"},
+{id:128,cat:"modules",diff:"medium",q:"Virtual environments: `venv` vs `virtualenv` vs `conda`?"},
+{id:129,cat:"modules",diff:"medium",q:"`requirements.txt` — freeze and install deps?"},
+{id:130,cat:"modules",diff:"hard",q:"`setup.py` vs `pyproject.toml` for distributable packages?"},
+{id:131,cat:"modules",diff:"easy",q:"5 useful stdlib modules: os, sys, math, random, datetime?"},
+{id:132,cat:"modules",diff:"medium",q:"`itertools`: chain, product, combinations, permutations?"},
+{id:133,cat:"modules",diff:"medium",q:"`re` module: regex for email and phone validation?"},
+{id:134,cat:"modules",diff:"medium",q:"`argparse` for CLI interfaces?"},
+{id:135,cat:"modules",diff:"hard",q:"`importlib` — dynamic import at runtime?"},
+{id:136,cat:"modules",diff:"medium",q:"`__all__` and its effect on `from module import *`?"},
+{id:137,cat:"modules",diff:"hard",q:"Namespace packages (PEP 420) vs regular packages?"},
+{id:138,cat:"modules",diff:"medium",q:"`unittest` basic test class and assertions?"},
+{id:139,cat:"modules",diff:"medium",q:"`pytest` vs `unittest` differences?"},
+{id:140,cat:"modules",diff:"hard",q:"Import system internals: finders, loaders, `importlib.abc`?"},
+{id:141,cat:"comprehensions",diff:"easy",q:"List comprehension — convert a `for` loop to one."},
+{id:142,cat:"comprehensions",diff:"easy",q:"Filtering with conditions in list comprehension?"},
+{id:143,cat:"comprehensions",diff:"medium",q:"Nested list comprehensions — flatten a 2D list."},
+{id:144,cat:"comprehensions",diff:"easy",q:"Dictionary comprehension from two lists?"},
+{id:145,cat:"comprehensions",diff:"easy",q:"Set comprehension vs list comprehension?"},
+{id:146,cat:"comprehensions",diff:"medium",q:"Generator expression vs list comprehension?"},
+{id:147,cat:"comprehensions",diff:"medium",q:"Generator function — how `yield` makes it a generator?"},
+{id:148,cat:"comprehensions",diff:"medium",q:"Lazy evaluation — why generators are memory-efficient?"},
+{id:149,cat:"comprehensions",diff:"medium",q:"`next()` to manually iterate a generator?"},
+{id:150,cat:"comprehensions",diff:"hard",q:"`yield from` for sub-generator delegation?"},
+{id:151,cat:"comprehensions",diff:"hard",q:"`.send()` to send values into a generator?"},
+{id:152,cat:"comprehensions",diff:"medium",q:"`iter()` and `__iter__`/`__next__` protocol?"},
+{id:153,cat:"comprehensions",diff:"medium",q:"Custom iterable class for Fibonacci numbers?"},
+{id:154,cat:"comprehensions",diff:"hard",q:"`itertools.islice` to slice infinite generators?"},
+{id:155,cat:"comprehensions",diff:"medium",q:"`zip()` and `enumerate()` with generators?"},
+{id:156,cat:"comprehensions",diff:"hard",q:"Coroutines and generators relation to async?"},
+{id:157,cat:"comprehensions",diff:"medium",q:"Performance: comprehension vs `map()` vs generator vs loop?"},
+{id:158,cat:"comprehensions",diff:"medium",q:"Chaining generators for a data pipeline?"},
+{id:159,cat:"comprehensions",diff:"hard",q:"Implement custom `range()` using a generator."},
+{id:160,cat:"comprehensions",diff:"medium",q:"`return` inside a generator function — what happens?"},
+{id:161,cat:"decorators",diff:"medium",q:"What is a closure? Counter example."},
+{id:162,cat:"decorators",diff:"medium",q:"Write a simple timing decorator."},
+{id:163,cat:"decorators",diff:"medium",q:"`@decorator` under the hood — equivalent without `@`?"},
+{id:164,cat:"decorators",diff:"medium",q:"Decorator that logs arguments and return values."},
+{id:165,cat:"decorators",diff:"hard",q:"Decorator that accepts arguments?"},
+{id:166,cat:"decorators",diff:"hard",q:"Class-based decorator using `__call__`?"},
+{id:167,cat:"decorators",diff:"medium",q:"Stacking multiple decorators — execution order?"},
+{id:168,cat:"decorators",diff:"hard",q:"Write a `@retry` decorator (N retries on exception)."},
+{id:169,cat:"decorators",diff:"hard",q:"Write a `@cache` decorator from scratch."},
+{id:170,cat:"decorators",diff:"medium",q:"`functools.wraps` — why use it in decorators?"},
+{id:171,cat:"decorators",diff:"hard",q:"Decorator for type checking on arguments."},
+{id:172,cat:"decorators",diff:"medium",q:"Late binding closure problem — explain with fix."},
+{id:173,cat:"decorators",diff:"hard",q:"Write a `@singleton` class decorator."},
+{id:174,cat:"decorators",diff:"medium",q:"`@staticmethod`, `@classmethod`, `@property` as built-in decorators."},
+{id:175,cat:"decorators",diff:"hard",q:"Write a `@rate_limit` decorator."},
+{id:176,cat:"decorators",diff:"medium",q:"How closures and decorators relate?"},
+{id:177,cat:"decorators",diff:"hard",q:"Decorator factory with configurable behavior?"},
+{id:178,cat:"decorators",diff:"medium",q:"Write a `@deprecated` warning decorator."},
+{id:179,cat:"decorators",diff:"hard",q:"Preserve decorated function's signature with `inspect`?"},
+{id:180,cat:"decorators",diff:"medium",q:"Write a `@validate` decorator for positive numbers."},
+{id:181,cat:"advanced",diff:"medium",q:"GIL — how it affects multi-threading?"},
+{id:182,cat:"advanced",diff:"medium",q:"`threading` vs `multiprocessing` modules?"},
+{id:183,cat:"advanced",diff:"hard",q:"`async`/`await` — fetch URLs concurrently."},
+{id:184,cat:"advanced",diff:"hard",q:"`asyncio` event loop, tasks, `gather()`?"},
+{id:185,cat:"advanced",diff:"medium",q:"Custom context manager with `__enter__`/`__exit__` and `contextlib`."},
+{id:186,cat:"advanced",diff:"hard",q:"Monkey patching — when acceptable?"},
+{id:187,cat:"advanced",diff:"hard",q:"`dis` module — inspect Python bytecode?"},
+{id:188,cat:"advanced",diff:"medium",q:"`__all__` controlling public API?"},
+{id:189,cat:"advanced",diff:"hard",q:"Weak references with `weakref` module?"},
+{id:190,cat:"advanced",diff:"medium",q:"`enum` module — create and use enumerations?"},
+{id:191,cat:"advanced",diff:"hard",q:"`__slots__` — benchmark memory savings."},
+{id:192,cat:"advanced",diff:"hard",q:"Python data model: protocols, duck typing, `collections.abc`?"},
+{id:193,cat:"advanced",diff:"medium",q:"`typing`: Optional, Union, List, Dict, Callable, TypeVar?"},
+{id:194,cat:"advanced",diff:"hard",q:"Profile code: `cProfile`, `timeit`, `line_profiler`?"},
+{id:195,cat:"advanced",diff:"medium",q:"`struct` module — pack/unpack binary data?"},
+{id:196,cat:"advanced",diff:"hard",q:"Descriptor protocol: how property/staticmethod/classmethod use it?"},
+{id:197,cat:"advanced",diff:"hard",q:"`ctypes` — call C libraries from Python?"},
+{id:198,cat:"advanced",diff:"medium",q:"`__init_subclass__` and `__class_getitem__` examples?"},
+{id:199,cat:"advanced",diff:"hard",q:"GC internals: generational GC, `gc` module, circular refs?"},
+{id:200,cat:"advanced",diff:"hard",q:"`__prepare__` in metaclasses — customize class namespace?"},
+];
+
+// ═══════ 500 DSA QUESTIONS ═══════
+const DSA_QS=[
+{id:201,cat:"arrays",diff:"easy",q:"Find the maximum and minimum element in an array."},
+{id:202,cat:"arrays",diff:"easy",q:"Reverse an array in-place."},
+{id:203,cat:"arrays",diff:"easy",q:"Find the sum of all elements in an array."},
+{id:204,cat:"arrays",diff:"easy",q:"Check if an array is sorted in non-decreasing order."},
+{id:205,cat:"arrays",diff:"easy",q:"Remove duplicates from a sorted array in-place."},
+{id:206,cat:"arrays",diff:"easy",q:"Left rotate an array by K positions."},
+{id:207,cat:"arrays",diff:"easy",q:"Move all zeros to the end of the array."},
+{id:208,cat:"arrays",diff:"easy",q:"Find the second largest element without sorting."},
+{id:209,cat:"arrays",diff:"medium",q:"Find all pairs that sum to a target value."},
+{id:210,cat:"arrays",diff:"medium",q:"Majority element (>n/2 times) — Boyer-Moore Voting."},
+{id:211,cat:"arrays",diff:"medium",q:"Kadane's Algorithm: maximum subarray sum."},
+{id:212,cat:"arrays",diff:"medium",q:"Merge two sorted arrays without extra space."},
+{id:213,cat:"arrays",diff:"medium",q:"Find missing number in array of 1 to N."},
+{id:214,cat:"arrays",diff:"medium",q:"Dutch National Flag: sort 0s, 1s, and 2s."},
+{id:215,cat:"arrays",diff:"medium",q:"Find the equilibrium index of an array."},
+{id:216,cat:"arrays",diff:"medium",q:"Rearrange array alternately: max-min-max-min."},
+{id:217,cat:"arrays",diff:"medium",q:"Find subarray with given sum (non-negative)."},
+{id:218,cat:"arrays",diff:"medium",q:"Stock Buy & Sell: max profit one transaction."},
+{id:219,cat:"arrays",diff:"medium",q:"Stock Buy & Sell: max profit multiple transactions."},
+{id:220,cat:"arrays",diff:"medium",q:"Trapping Rain Water problem."},
+{id:221,cat:"arrays",diff:"medium",q:"Product of Array Except Self without division."},
+{id:222,cat:"arrays",diff:"medium",q:"Longest consecutive sequence in unsorted array."},
+{id:223,cat:"arrays",diff:"medium",q:"Spiral traversal of a 2D matrix."},
+{id:224,cat:"arrays",diff:"medium",q:"Rotate a 2D matrix 90° clockwise in-place."},
+{id:225,cat:"arrays",diff:"medium",q:"Set Matrix Zeros: if 0, set entire row/col to 0."},
+{id:226,cat:"arrays",diff:"hard",q:"Median of two sorted arrays in O(log(min(n,m)))."},
+{id:227,cat:"arrays",diff:"hard",q:"Count inversions using merge sort."},
+{id:228,cat:"arrays",diff:"hard",q:"Find smallest positive missing number."},
+{id:229,cat:"arrays",diff:"hard",q:"Sliding window maximum of all subarrays of size K."},
+{id:230,cat:"arrays",diff:"medium",q:"Next permutation of an array."},
+{id:231,cat:"arrays",diff:"medium",q:"3Sum: find all unique triplets summing to zero."},
+{id:232,cat:"arrays",diff:"hard",q:"4Sum: all unique quadruplets summing to target."},
+{id:233,cat:"arrays",diff:"medium",q:"Container With Most Water problem."},
+{id:234,cat:"arrays",diff:"medium",q:"Find duplicate number in n+1 integers (1 to n)."},
+{id:235,cat:"arrays",diff:"hard",q:"Count of smaller elements after self."},
+{id:236,cat:"arrays",diff:"medium",q:"Merge overlapping intervals."},
+{id:237,cat:"arrays",diff:"medium",q:"Insert interval into sorted non-overlapping intervals."},
+{id:238,cat:"arrays",diff:"hard",q:"Longest Increasing Subsequence in O(n log n)."},
+{id:239,cat:"arrays",diff:"medium",q:"Jump Game: can you reach the last index?"},
+{id:240,cat:"arrays",diff:"hard",q:"Minimum jumps to reach end of array."},
+{id:241,cat:"strings",diff:"easy",q:"Reverse a string without slicing or built-in reverse."},
+{id:242,cat:"strings",diff:"easy",q:"Check if a string is a palindrome."},
+{id:243,cat:"strings",diff:"easy",q:"Count frequency of each character in a string."},
+{id:244,cat:"strings",diff:"easy",q:"Check if two strings are anagrams."},
+{id:245,cat:"strings",diff:"easy",q:"Find first non-repeating character in a string."},
+{id:246,cat:"strings",diff:"easy",q:"Remove all duplicates from string preserving order."},
+{id:247,cat:"strings",diff:"easy",q:"Check if string contains only digits."},
+{id:248,cat:"strings",diff:"medium",q:"Implement `strstr()` — find first occurrence of pattern."},
+{id:249,cat:"strings",diff:"medium",q:"Longest substring without repeating characters."},
+{id:250,cat:"strings",diff:"medium",q:"Longest palindromic substring."},
+{id:251,cat:"strings",diff:"medium",q:"Check if valid parentheses sequence."},
+{id:252,cat:"strings",diff:"medium",q:"Generate all permutations of a string."},
+{id:253,cat:"strings",diff:"medium",q:"Count and Say sequence — generate nth term."},
+{id:254,cat:"strings",diff:"medium",q:"Group anagrams from a list of strings."},
+{id:255,cat:"strings",diff:"medium",q:"Basic string compression: aabcccccaaa → a2b1c5a3."},
+{id:256,cat:"strings",diff:"medium",q:"Longest common prefix among list of strings."},
+{id:257,cat:"strings",diff:"medium",q:"Roman numeral ↔ integer conversion."},
+{id:258,cat:"strings",diff:"medium",q:"Implement atoi — string to integer with edge cases."},
+{id:259,cat:"strings",diff:"hard",q:"KMP pattern matching algorithm."},
+{id:260,cat:"strings",diff:"hard",q:"Rabin-Karp rolling hash pattern matching."},
+{id:261,cat:"strings",diff:"hard",q:"Longest palindromic subsequence using DP."},
+{id:262,cat:"strings",diff:"hard",q:"Edit Distance (Levenshtein Distance)."},
+{id:263,cat:"strings",diff:"medium",q:"Minimum window substring containing all chars of pattern."},
+{id:264,cat:"strings",diff:"hard",q:"Regular expression matching with `.` and `*`."},
+{id:265,cat:"strings",diff:"hard",q:"Wildcard pattern matching with `?` and `*`."},
+{id:266,cat:"strings",diff:"medium",q:"Decode Ways: count decodings of digit string."},
+{id:267,cat:"strings",diff:"medium",q:"Reverse words in a string."},
+{id:268,cat:"strings",diff:"medium",q:"Zigzag conversion of a string."},
+{id:269,cat:"strings",diff:"medium",q:"String to integer (overflow, signs, whitespace)."},
+{id:270,cat:"strings",diff:"hard",q:"Shortest palindrome by adding characters to front."},
+{id:271,cat:"strings",diff:"medium",q:"Check if string B is rotation of string A."},
+{id:272,cat:"strings",diff:"medium",q:"Multiply two large numbers as strings."},
+{id:273,cat:"strings",diff:"hard",q:"All distinct palindromic substrings (Manacher's)."},
+{id:274,cat:"strings",diff:"medium",q:"Longest repeating character replacement (K changes)."},
+{id:275,cat:"strings",diff:"medium",q:"Implement a basic calculator (evaluate expression)."},
+{id:276,cat:"strings",diff:"easy",q:"Remove all vowels from a string."},
+{id:277,cat:"strings",diff:"medium",q:"Reorganize string: no two adjacent chars same."},
+{id:278,cat:"strings",diff:"medium",q:"Find all substrings = concatenation of given words."},
+{id:279,cat:"strings",diff:"hard",q:"Smallest window containing all chars of another string."},
+{id:280,cat:"strings",diff:"medium",q:"Check if two strings are isomorphic."},
+{id:281,cat:"linkedlist",diff:"easy",q:"Implement singly linked list: insert, delete, traverse."},
+{id:282,cat:"linkedlist",diff:"easy",q:"Find length of linked list (iterative & recursive)."},
+{id:283,cat:"linkedlist",diff:"easy",q:"Search for element in a linked list."},
+{id:284,cat:"linkedlist",diff:"easy",q:"Reverse singly linked list (iterative)."},
+{id:285,cat:"linkedlist",diff:"medium",q:"Reverse singly linked list (recursive)."},
+{id:286,cat:"linkedlist",diff:"easy",q:"Find middle element in one pass."},
+{id:287,cat:"linkedlist",diff:"medium",q:"Detect cycle — Floyd's algorithm."},
+{id:288,cat:"linkedlist",diff:"medium",q:"Find starting node of cycle."},
+{id:289,cat:"linkedlist",diff:"medium",q:"Nth node from end of linked list."},
+{id:290,cat:"linkedlist",diff:"medium",q:"Merge two sorted linked lists."},
+{id:291,cat:"linkedlist",diff:"medium",q:"Remove duplicates from sorted linked list."},
+{id:292,cat:"linkedlist",diff:"medium",q:"Remove duplicates from unsorted linked list."},
+{id:293,cat:"linkedlist",diff:"medium",q:"Check if linked list is palindrome."},
+{id:294,cat:"linkedlist",diff:"medium",q:"Intersection point of two linked lists."},
+{id:295,cat:"linkedlist",diff:"medium",q:"Add two numbers as linked lists."},
+{id:296,cat:"linkedlist",diff:"hard",q:"Flatten multilevel doubly linked list."},
+{id:297,cat:"linkedlist",diff:"medium",q:"Implement doubly linked list with all operations."},
+{id:298,cat:"linkedlist",diff:"hard",q:"Reverse linked list in groups of K."},
+{id:299,cat:"linkedlist",diff:"medium",q:"Swap nodes in pairs."},
+{id:300,cat:"linkedlist",diff:"medium",q:"Rotate linked list by K positions."},
+{id:301,cat:"linkedlist",diff:"hard",q:"Clone linked list with random pointers."},
+{id:302,cat:"linkedlist",diff:"hard",q:"Merge K sorted linked lists (heap)."},
+{id:303,cat:"linkedlist",diff:"medium",q:"Sort linked list using merge sort."},
+{id:304,cat:"linkedlist",diff:"medium",q:"Reorder list: L0→Ln→L1→Ln-1→..."},
+{id:305,cat:"linkedlist",diff:"medium",q:"Remove Nth node from end in one pass."},
+{id:306,cat:"linkedlist",diff:"hard",q:"Reverse nodes in K-group."},
+{id:307,cat:"linkedlist",diff:"medium",q:"Partition list around value X."},
+{id:308,cat:"linkedlist",diff:"medium",q:"Odd-even linked list: group by index."},
+{id:309,cat:"linkedlist",diff:"hard",q:"Design LRU Cache (linked list + hashmap)."},
+{id:310,cat:"linkedlist",diff:"medium",q:"Convert sorted list to balanced BST."},
+{id:311,cat:"linkedlist",diff:"easy",q:"Delete node given only access to that node."},
+{id:312,cat:"linkedlist",diff:"medium",q:"Implement circular linked list with operations."},
+{id:313,cat:"linkedlist",diff:"medium",q:"Segregate even and odd nodes."},
+{id:314,cat:"linkedlist",diff:"hard",q:"Flatten sorted linked list (down pointer)."},
+{id:315,cat:"linkedlist",diff:"medium",q:"Split circular linked list into two halves."},
+{id:316,cat:"stackqueue",diff:"easy",q:"Implement a stack using Python list."},
+{id:317,cat:"stackqueue",diff:"easy",q:"Implement a queue using deque."},
+{id:318,cat:"stackqueue",diff:"medium",q:"Stack using two queues."},
+{id:319,cat:"stackqueue",diff:"medium",q:"Queue using two stacks."},
+{id:320,cat:"stackqueue",diff:"easy",q:"Balanced parentheses using stack."},
+{id:321,cat:"stackqueue",diff:"medium",q:"Evaluate postfix (RPN) expression."},
+{id:322,cat:"stackqueue",diff:"medium",q:"Infix to postfix conversion."},
+{id:323,cat:"stackqueue",diff:"medium",q:"Min Stack (getMin in O(1))."},
+{id:324,cat:"stackqueue",diff:"medium",q:"Next Greater Element for each element."},
+{id:325,cat:"stackqueue",diff:"medium",q:"Next Smaller Element for each element."},
+{id:326,cat:"stackqueue",diff:"medium",q:"Stock Span problem using stack."},
+{id:327,cat:"stackqueue",diff:"hard",q:"Largest Rectangle in Histogram."},
+{id:328,cat:"stackqueue",diff:"hard",q:"Max area rectangle in binary matrix."},
+{id:329,cat:"stackqueue",diff:"medium",q:"Implement circular queue."},
+{id:330,cat:"stackqueue",diff:"medium",q:"Stack with getMin and getMax in O(1)."},
+{id:331,cat:"stackqueue",diff:"medium",q:"Sort a stack using another stack."},
+{id:332,cat:"stackqueue",diff:"medium",q:"Reverse string using stack."},
+{id:333,cat:"stackqueue",diff:"medium",q:"Priority queue from scratch."},
+{id:334,cat:"stackqueue",diff:"hard",q:"Sliding Window Maximum using deque."},
+{id:335,cat:"stackqueue",diff:"medium",q:"Generate binary numbers 1 to N using queue."},
+{id:336,cat:"stackqueue",diff:"medium",q:"Reverse first K elements of queue."},
+{id:337,cat:"stackqueue",diff:"medium",q:"Double-ended queue from scratch."},
+{id:338,cat:"stackqueue",diff:"hard",q:"Celebrity Problem: find celebrity in group."},
+{id:339,cat:"stackqueue",diff:"medium",q:"Remove adjacent duplicates using stack."},
+{id:340,cat:"stackqueue",diff:"medium",q:"Decode string: `3[a2[c]]` → `accaccacc`."},
+{id:341,cat:"stackqueue",diff:"hard",q:"Asteroid collision using stack."},
+{id:342,cat:"stackqueue",diff:"medium",q:"Daily temperatures: days until warmer."},
+{id:343,cat:"stackqueue",diff:"medium",q:"Interleave queue halves."},
+{id:344,cat:"stackqueue",diff:"hard",q:"Online stock span with next(price)."},
+{id:345,cat:"stackqueue",diff:"medium",q:"Valid parentheses with `*` wildcard."},
+{id:346,cat:"stackqueue",diff:"hard",q:"Trapping Rain Water (stack approach)."},
+{id:347,cat:"stackqueue",diff:"medium",q:"Flatten nested list iterator."},
+{id:348,cat:"stackqueue",diff:"medium",q:"Remove K digits to make smallest number."},
+{id:349,cat:"stackqueue",diff:"hard",q:"Maximum frequency stack."},
+{id:350,cat:"stackqueue",diff:"medium",q:"Simplify Unix file path using stack."},
+{id:351,cat:"trees",diff:"easy",q:"Implement binary tree node class."},
+{id:352,cat:"trees",diff:"easy",q:"Inorder, Preorder, Postorder traversal (recursive)."},
+{id:353,cat:"trees",diff:"medium",q:"Level order (BFS) traversal."},
+{id:354,cat:"trees",diff:"easy",q:"Height/depth of a binary tree."},
+{id:355,cat:"trees",diff:"easy",q:"Count total nodes in binary tree."},
+{id:356,cat:"trees",diff:"medium",q:"Check if two trees are identical."},
+{id:357,cat:"trees",diff:"medium",q:"Mirror/invert a binary tree."},
+{id:358,cat:"trees",diff:"medium",q:"Check if binary tree is balanced."},
+{id:359,cat:"trees",diff:"medium",q:"Diameter of a binary tree."},
+{id:360,cat:"trees",diff:"medium",q:"Maximum path sum in binary tree."},
+{id:361,cat:"trees",diff:"medium",q:"Lowest Common Ancestor (LCA)."},
+{id:362,cat:"trees",diff:"medium",q:"Check if valid BST."},
+{id:363,cat:"trees",diff:"easy",q:"Insert node into BST."},
+{id:364,cat:"trees",diff:"medium",q:"Delete node from BST."},
+{id:365,cat:"trees",diff:"medium",q:"Kth smallest element in BST."},
+{id:366,cat:"trees",diff:"medium",q:"Inorder successor in BST."},
+{id:367,cat:"trees",diff:"medium",q:"Sorted array → balanced BST."},
+{id:368,cat:"trees",diff:"medium",q:"Zigzag level order traversal."},
+{id:369,cat:"trees",diff:"medium",q:"Right/left side view of binary tree."},
+{id:370,cat:"trees",diff:"medium",q:"Top view and bottom view."},
+{id:371,cat:"trees",diff:"medium",q:"Vertical order traversal."},
+{id:372,cat:"trees",diff:"hard",q:"Serialize and deserialize binary tree."},
+{id:373,cat:"trees",diff:"medium",q:"Flatten binary tree to linked list."},
+{id:374,cat:"trees",diff:"hard",q:"Construct tree from inorder + preorder."},
+{id:375,cat:"trees",diff:"hard",q:"Construct tree from inorder + postorder."},
+{id:376,cat:"trees",diff:"medium",q:"All root-to-leaf paths."},
+{id:377,cat:"trees",diff:"medium",q:"Path sum: root-to-leaf with given sum?"},
+{id:378,cat:"trees",diff:"hard",q:"Count paths with sum K (any start/end)."},
+{id:379,cat:"trees",diff:"medium",q:"Sum of all left leaves."},
+{id:380,cat:"trees",diff:"medium",q:"Boundary traversal."},
+{id:381,cat:"trees",diff:"medium",q:"Connect next right pointers (perfect tree)."},
+{id:382,cat:"trees",diff:"hard",q:"Morris Inorder Traversal (O(1) space)."},
+{id:383,cat:"trees",diff:"medium",q:"Check if symmetric tree."},
+{id:384,cat:"trees",diff:"hard",q:"Maximum width of binary tree."},
+{id:385,cat:"trees",diff:"medium",q:"All nodes at distance K from target."},
+{id:386,cat:"trees",diff:"hard",q:"Recover BST: fix two swapped nodes."},
+{id:387,cat:"trees",diff:"medium",q:"Count complete tree nodes in O(log² n)."},
+{id:388,cat:"trees",diff:"hard",q:"Implement AVL tree with rotations."},
+{id:389,cat:"trees",diff:"hard",q:"Red-Black tree properties and insertion."},
+{id:390,cat:"trees",diff:"medium",q:"BST iterator: next() and hasNext()."},
+{id:391,cat:"graphs",diff:"easy",q:"Represent graph: adjacency list and matrix."},
+{id:392,cat:"graphs",diff:"easy",q:"BFS traversal of graph."},
+{id:393,cat:"graphs",diff:"easy",q:"DFS traversal of graph."},
+{id:394,cat:"graphs",diff:"medium",q:"Detect cycle in undirected graph."},
+{id:395,cat:"graphs",diff:"medium",q:"Detect cycle in directed graph."},
+{id:396,cat:"graphs",diff:"medium",q:"Topological sort (DFS + Kahn's)."},
+{id:397,cat:"graphs",diff:"medium",q:"Connected components count."},
+{id:398,cat:"graphs",diff:"medium",q:"Number of islands in 2D grid."},
+{id:399,cat:"graphs",diff:"medium",q:"Flood fill algorithm."},
+{id:400,cat:"graphs",diff:"medium",q:"Check if graph is bipartite."},
+{id:401,cat:"graphs",diff:"medium",q:"Dijkstra's shortest path."},
+{id:402,cat:"graphs",diff:"medium",q:"Bellman-Ford (negative weights)."},
+{id:403,cat:"graphs",diff:"hard",q:"Floyd-Warshall all-pairs shortest path."},
+{id:404,cat:"graphs",diff:"medium",q:"Prim's MST algorithm."},
+{id:405,cat:"graphs",diff:"medium",q:"Kruskal's MST with Union-Find."},
+{id:406,cat:"graphs",diff:"medium",q:"Union-Find with path compression + rank."},
+{id:407,cat:"graphs",diff:"medium",q:"Clone a graph (deep copy)."},
+{id:408,cat:"graphs",diff:"medium",q:"Word Ladder: shortest transformation."},
+{id:409,cat:"graphs",diff:"hard",q:"Alien dictionary: derive char order."},
+{id:410,cat:"graphs",diff:"medium",q:"Course Schedule: can finish all courses?"},
+{id:411,cat:"graphs",diff:"medium",q:"Course Schedule II: valid ordering."},
+{id:412,cat:"graphs",diff:"hard",q:"Strongly connected components (Tarjan/Kosaraju)."},
+{id:413,cat:"graphs",diff:"medium",q:"Shortest path in binary maze (BFS)."},
+{id:414,cat:"graphs",diff:"hard",q:"Bridges and articulation points."},
+{id:415,cat:"graphs",diff:"medium",q:"Surrounded regions: capture O's."},
+{id:416,cat:"graphs",diff:"medium",q:"Rotting oranges: min time to rot all."},
+{id:417,cat:"graphs",diff:"medium",q:"Pacific Atlantic water flow."},
+{id:418,cat:"graphs",diff:"hard",q:"Min cost to connect all cities (MST)."},
+{id:419,cat:"graphs",diff:"medium",q:"Evaluate division: graph of equations."},
+{id:420,cat:"graphs",diff:"hard",q:"Cheapest flights within K stops."},
+{id:421,cat:"graphs",diff:"hard",q:"Network delay time."},
+{id:422,cat:"graphs",diff:"medium",q:"Reconstruct itinerary (Eulerian path)."},
+{id:423,cat:"graphs",diff:"hard",q:"Swim in rising water."},
+{id:424,cat:"graphs",diff:"medium",q:"Is graph a valid tree?"},
+{id:425,cat:"graphs",diff:"hard",q:"Min edges to cut to disconnect graph."},
+{id:426,cat:"graphs",diff:"medium",q:"Multi-source BFS: 01 matrix distances."},
+{id:427,cat:"graphs",diff:"hard",q:"Critical connections in network."},
+{id:428,cat:"graphs",diff:"medium",q:"Snakes and Ladders: min dice throws."},
+{id:429,cat:"graphs",diff:"hard",q:"Maximum flow: Ford-Fulkerson concept."},
+{id:430,cat:"graphs",diff:"medium",q:"Graph coloring: m-colorable check."},
+{id:431,cat:"sorting",diff:"easy",q:"Bubble Sort: implement and analyze."},
+{id:432,cat:"sorting",diff:"easy",q:"Selection Sort implementation."},
+{id:433,cat:"sorting",diff:"easy",q:"Insertion Sort implementation."},
+{id:434,cat:"sorting",diff:"medium",q:"Merge Sort: divide-and-conquer."},
+{id:435,cat:"sorting",diff:"medium",q:"Quick Sort: Lomuto and Hoare partitions."},
+{id:436,cat:"sorting",diff:"medium",q:"Heap Sort implementation."},
+{id:437,cat:"sorting",diff:"medium",q:"Counting Sort (non-comparison)."},
+{id:438,cat:"sorting",diff:"medium",q:"Radix Sort implementation."},
+{id:439,cat:"sorting",diff:"medium",q:"Bucket Sort implementation."},
+{id:440,cat:"sorting",diff:"easy",q:"Binary Search: iterative and recursive."},
+{id:441,cat:"sorting",diff:"medium",q:"First and last occurrence via binary search."},
+{id:442,cat:"sorting",diff:"medium",q:"Search in rotated sorted array."},
+{id:443,cat:"sorting",diff:"medium",q:"Find pivot in rotated sorted array."},
+{id:444,cat:"sorting",diff:"medium",q:"Peak element using binary search."},
+{id:445,cat:"sorting",diff:"medium",q:"Search 2D sorted matrix."},
+{id:446,cat:"sorting",diff:"medium",q:"Integer square root via binary search."},
+{id:447,cat:"sorting",diff:"hard",q:"Median of two sorted arrays (binary search)."},
+{id:448,cat:"sorting",diff:"medium",q:"Kth smallest/largest (Quick Select)."},
+{id:449,cat:"sorting",diff:"medium",q:"Allocate min pages (binary search on answer)."},
+{id:450,cat:"sorting",diff:"medium",q:"Aggressive cows: max min distance."},
+{id:451,cat:"sorting",diff:"hard",q:"Painter's partition / split array largest sum."},
+{id:452,cat:"sorting",diff:"medium",q:"Count occurrences in sorted array."},
+{id:453,cat:"sorting",diff:"medium",q:"Smallest missing positive in sorted array."},
+{id:454,cat:"sorting",diff:"medium",q:"Compare O(n²) vs O(n log n) sorts."},
+{id:455,cat:"sorting",diff:"hard",q:"Stability in sorting: which sorts are stable?"},
+{id:456,cat:"sorting",diff:"medium",q:"Sort strings by length, then alphabetically."},
+{id:457,cat:"sorting",diff:"medium",q:"Custom comparator with `cmp_to_key`."},
+{id:458,cat:"sorting",diff:"hard",q:"External sorting for large data."},
+{id:459,cat:"sorting",diff:"medium",q:"Binary search on answer: ship packages in D days."},
+{id:460,cat:"sorting",diff:"medium",q:"Single element in sorted array (all others twice)."},
+{id:461,cat:"sorting",diff:"hard",q:"Tim Sort: merge sort + insertion sort hybrid."},
+{id:462,cat:"sorting",diff:"medium",q:"Top K frequent elements."},
+{id:463,cat:"sorting",diff:"medium",q:"Sort characters by frequency."},
+{id:464,cat:"sorting",diff:"medium",q:"K closest elements to target in sorted array."},
+{id:465,cat:"sorting",diff:"hard",q:"Kth smallest in sorted matrix."},
+{id:466,cat:"dp",diff:"easy",q:"Fibonacci: recursive, memoized, tabulated."},
+{id:467,cat:"dp",diff:"easy",q:"Climbing stairs: ways to reach step N?"},
+{id:468,cat:"dp",diff:"medium",q:"0/1 Knapsack problem."},
+{id:469,cat:"dp",diff:"medium",q:"Unbounded Knapsack."},
+{id:470,cat:"dp",diff:"medium",q:"Longest Common Subsequence (LCS)."},
+{id:471,cat:"dp",diff:"medium",q:"Longest Common Substring."},
+{id:472,cat:"dp",diff:"medium",q:"Edit Distance (DP approach)."},
+{id:473,cat:"dp",diff:"medium",q:"Coin Change: minimum coins for amount."},
+{id:474,cat:"dp",diff:"medium",q:"Coin Change 2: count ways to make amount."},
+{id:475,cat:"dp",diff:"medium",q:"Longest Increasing Subsequence (DP)."},
+{id:476,cat:"dp",diff:"medium",q:"Rod Cutting for max revenue."},
+{id:477,cat:"dp",diff:"hard",q:"Matrix Chain Multiplication."},
+{id:478,cat:"dp",diff:"medium",q:"Subset Sum: does subset with sum exist?"},
+{id:479,cat:"dp",diff:"medium",q:"Partition Equal Subset Sum."},
+{id:480,cat:"dp",diff:"medium",q:"Count subsets with given sum."},
+{id:481,cat:"dp",diff:"hard",q:"Minimum subset sum difference."},
+{id:482,cat:"dp",diff:"medium",q:"Target Sum: +/- to reach target."},
+{id:483,cat:"dp",diff:"medium",q:"House Robber: max money, no adjacent."},
+{id:484,cat:"dp",diff:"medium",q:"House Robber II: circular houses."},
+{id:485,cat:"dp",diff:"medium",q:"Decode Ways: count letter decodings."},
+{id:486,cat:"dp",diff:"medium",q:"Unique Paths (with/without obstacles)."},
+{id:487,cat:"dp",diff:"medium",q:"Minimum path sum in grid."},
+{id:488,cat:"dp",diff:"hard",q:"Longest Palindromic Subsequence."},
+{id:489,cat:"dp",diff:"hard",q:"Min insertions to make palindrome."},
+{id:490,cat:"dp",diff:"hard",q:"Palindrome Partitioning: min cuts."},
+{id:491,cat:"dp",diff:"hard",q:"Egg Drop: K eggs, N floors."},
+{id:492,cat:"dp",diff:"hard",q:"Word Break: segment into dictionary words?"},
+{id:493,cat:"dp",diff:"hard",q:"Word Break II: all valid segmentations."},
+{id:494,cat:"dp",diff:"medium",q:"Maximum product subarray."},
+{id:495,cat:"dp",diff:"hard",q:"Burst Balloons: max coins."},
+{id:496,cat:"dp",diff:"hard",q:"Regex matching with DP."},
+{id:497,cat:"dp",diff:"medium",q:"Buy/sell stock with cooldown."},
+{id:498,cat:"dp",diff:"hard",q:"Buy/sell stock with at most K transactions."},
+{id:499,cat:"dp",diff:"hard",q:"Interleaving String: is s3 interleaving s1+s2?"},
+{id:500,cat:"dp",diff:"hard",q:"Distinct Subsequences: count s2 in s1."},
+{id:501,cat:"dp",diff:"hard",q:"Wildcard Matching (DP)."},
+{id:502,cat:"dp",diff:"medium",q:"Min cost to reach last cell in grid."},
+{id:503,cat:"dp",diff:"hard",q:"Longest String Chain (word chain DP)."},
+{id:504,cat:"dp",diff:"hard",q:"Number of distinct subsequences."},
+{id:505,cat:"dp",diff:"medium",q:"Count palindromic substrings."},
+{id:506,cat:"dp",diff:"hard",q:"Shortest common supersequence."},
+{id:507,cat:"dp",diff:"hard",q:"Boolean Parenthesization."},
+{id:508,cat:"dp",diff:"medium",q:"Maximal square of 1s in binary matrix."},
+{id:509,cat:"dp",diff:"hard",q:"Cherry Pickup: max cherries two traversals."},
+{id:510,cat:"dp",diff:"hard",q:"DP on trees: max path sum, diameter."},
+{id:511,cat:"recursion",diff:"easy",q:"Print 1 to N and N to 1 using recursion."},
+{id:512,cat:"recursion",diff:"easy",q:"Factorial and sum of digits (recursive)."},
+{id:513,cat:"recursion",diff:"easy",q:"Fibonacci recursion — analyze complexity."},
+{id:514,cat:"recursion",diff:"medium",q:"Tower of Hanoi for N disks."},
+{id:515,cat:"recursion",diff:"easy",q:"Palindrome check using recursion."},
+{id:516,cat:"recursion",diff:"medium",q:"Power function x^n recursively."},
+{id:517,cat:"recursion",diff:"medium",q:"Generate all subsets (power set)."},
+{id:518,cat:"recursion",diff:"medium",q:"All permutations of an array."},
+{id:519,cat:"recursion",diff:"medium",q:"Combinations of size K from N elements."},
+{id:520,cat:"recursion",diff:"medium",q:"Subset Sum: all subsets summing to target."},
+{id:521,cat:"recursion",diff:"medium",q:"Combination Sum: reuse elements allowed."},
+{id:522,cat:"recursion",diff:"medium",q:"Combination Sum II: each used at most once."},
+{id:523,cat:"recursion",diff:"hard",q:"N-Queens: place N queens on N×N board."},
+{id:524,cat:"recursion",diff:"hard",q:"Sudoku solver (backtracking)."},
+{id:525,cat:"recursion",diff:"medium",q:"Rat in Maze: all paths (0,0) to (n-1,n-1)."},
+{id:526,cat:"recursion",diff:"medium",q:"Word Search: word exists in 2D grid?"},
+{id:527,cat:"recursion",diff:"hard",q:"Word Search II: all dictionary words in grid."},
+{id:528,cat:"recursion",diff:"medium",q:"Generate valid parentheses for N pairs."},
+{id:529,cat:"recursion",diff:"medium",q:"Letter combinations of phone number."},
+{id:530,cat:"recursion",diff:"hard",q:"Palindrome Partitioning: all palindrome splits."},
+{id:531,cat:"recursion",diff:"medium",q:"Unique permutations with duplicate elements."},
+{id:532,cat:"recursion",diff:"medium",q:"Count paths top-left to bottom-right."},
+{id:533,cat:"recursion",diff:"hard",q:"Knight's tour on chessboard."},
+{id:534,cat:"recursion",diff:"medium",q:"Generate all binary strings of length N."},
+{id:535,cat:"recursion",diff:"hard",q:"Partition into K subsets of equal sum."},
+{id:536,cat:"recursion",diff:"medium",q:"Flood fill using recursion."},
+{id:537,cat:"recursion",diff:"hard",q:"M-Coloring: color graph with M colors."},
+{id:538,cat:"recursion",diff:"medium",q:"All paths source to target in directed graph."},
+{id:539,cat:"recursion",diff:"hard",q:"Expression add operators to reach target."},
+{id:540,cat:"recursion",diff:"medium",q:"Sorted permutation rank."},
+{id:541,cat:"recursion",diff:"medium",q:"Increasing sequences of length K from 1 to N."},
+{id:542,cat:"recursion",diff:"hard",q:"Crossword puzzle solver."},
+{id:543,cat:"recursion",diff:"medium",q:"Gray code sequence for N bits."},
+{id:544,cat:"recursion",diff:"hard",q:"Tug of War: min diff two equal subsets."},
+{id:545,cat:"recursion",diff:"medium",q:"Recursion tree: estimate time complexity."},
+{id:546,cat:"hashing",diff:"easy",q:"Hash tables: hash function, collision, load factor."},
+{id:547,cat:"hashing",diff:"easy",q:"Frequency of each element using dict."},
+{id:548,cat:"hashing",diff:"easy",q:"Two Sum: indices summing to target."},
+{id:549,cat:"hashing",diff:"easy",q:"Check if array has duplicates."},
+{id:550,cat:"hashing",diff:"medium",q:"First repeating element in array."},
+{id:551,cat:"hashing",diff:"medium",q:"Longest subarray with sum 0."},
+{id:552,cat:"hashing",diff:"medium",q:"Count subarrays with sum K."},
+{id:553,cat:"hashing",diff:"medium",q:"Longest substring without repeating (hashmap)."},
+{id:554,cat:"hashing",diff:"medium",q:"Group anagrams using hashmap."},
+{id:555,cat:"hashing",diff:"medium",q:"Longest consecutive sequence (hash set)."},
+{id:556,cat:"hashing",diff:"medium",q:"Check if two arrays are equal."},
+{id:557,cat:"hashing",diff:"medium",q:"Intersection and union of two arrays."},
+{id:558,cat:"hashing",diff:"medium",q:"Implement hash map (open addressing/chaining)."},
+{id:559,cat:"hashing",diff:"hard",q:"O(1) insert, delete, getRandom hash map."},
+{id:560,cat:"hashing",diff:"medium",q:"All pairs with difference K."},
+{id:561,cat:"hashing",diff:"medium",q:"Subarray with equal 0s and 1s."},
+{id:562,cat:"hashing",diff:"medium",q:"4Sum II: tuples from four arrays = 0."},
+{id:563,cat:"hashing",diff:"medium",q:"Isomorphic strings check."},
+{id:564,cat:"hashing",diff:"medium",q:"Word pattern matching."},
+{id:565,cat:"hashing",diff:"hard",q:"Minimum window substring (hashmap)."},
+{id:566,cat:"hashing",diff:"medium",q:"Top K frequent elements (hashmap + heap)."},
+{id:567,cat:"hashing",diff:"medium",q:"Find itinerary from ticket list."},
+{id:568,cat:"hashing",diff:"hard",q:"LFU Cache implementation."},
+{id:569,cat:"hashing",diff:"medium",q:"Distinct elements in every window of K."},
+{id:570,cat:"hashing",diff:"easy",q:"Ransom note from magazine letters?"},
+{id:571,cat:"hashing",diff:"medium",q:"Longest subarray with ≤ K distinct chars."},
+{id:572,cat:"hashing",diff:"hard",q:"Chaining vs open addressing comparison."},
+{id:573,cat:"hashing",diff:"medium",q:"Consistent hashing concept."},
+{id:574,cat:"hashing",diff:"medium",q:"Common elements in three sorted arrays."},
+{id:575,cat:"hashing",diff:"hard",q:"Largest subarray with contiguous elements."},
+{id:576,cat:"heaps",diff:"easy",q:"Min-heap and max-heap properties."},
+{id:577,cat:"heaps",diff:"medium",q:"Min-heap from scratch: insert + extract_min."},
+{id:578,cat:"heaps",diff:"medium",q:"Heapify: build heap in O(n)."},
+{id:579,cat:"heaps",diff:"medium",q:"Kth largest using min-heap of size K."},
+{id:580,cat:"heaps",diff:"medium",q:"Kth smallest element in array."},
+{id:581,cat:"heaps",diff:"medium",q:"Sort K-sorted array using heap."},
+{id:582,cat:"heaps",diff:"hard",q:"Median from data stream (two heaps)."},
+{id:583,cat:"heaps",diff:"medium",q:"Merge K sorted arrays using heap."},
+{id:584,cat:"heaps",diff:"hard",q:"Merge K sorted linked lists (heap)."},
+{id:585,cat:"heaps",diff:"medium",q:"Top K frequent elements (heap)."},
+{id:586,cat:"heaps",diff:"medium",q:"K closest points to origin."},
+{id:587,cat:"heaps",diff:"medium",q:"Reorganize string (max-heap, no adj same)."},
+{id:588,cat:"heaps",diff:"hard",q:"Task Scheduler: min intervals with cooldown."},
+{id:589,cat:"heaps",diff:"medium",q:"Sort chars by frequency (heap)."},
+{id:590,cat:"heaps",diff:"hard",q:"K pairs with smallest sums (two arrays)."},
+{id:591,cat:"heaps",diff:"medium",q:"Last stone weight: smash until ≤1."},
+{id:592,cat:"heaps",diff:"hard",q:"Sliding window median (two heaps)."},
+{id:593,cat:"heaps",diff:"medium",q:"Kth largest in a stream."},
+{id:594,cat:"heaps",diff:"hard",q:"IPO: maximize capital with K projects."},
+{id:595,cat:"heaps",diff:"medium",q:"Check if array is a min-heap."},
+{id:596,cat:"heaps",diff:"medium",q:"Connect N ropes with min cost."},
+{id:597,cat:"heaps",diff:"hard",q:"Smallest range covering K lists."},
+{id:598,cat:"heaps",diff:"medium",q:"Replace elements by rank."},
+{id:599,cat:"heaps",diff:"hard",q:"Max sum of two non-overlapping subarrays."},
+{id:600,cat:"heaps",diff:"medium",q:"Priority queue with `heapq` module."},
+{id:601,cat:"greedy",diff:"easy",q:"Activity Selection: max non-overlapping."},
+{id:602,cat:"greedy",diff:"medium",q:"Fractional Knapsack."},
+{id:603,cat:"greedy",diff:"medium",q:"Huffman Coding: build tree + codes."},
+{id:604,cat:"greedy",diff:"medium",q:"Job Sequencing with deadlines."},
+{id:605,cat:"greedy",diff:"medium",q:"Min platforms at railway station."},
+{id:606,cat:"greedy",diff:"medium",q:"Min coins for change (greedy)."},
+{id:607,cat:"greedy",diff:"medium",q:"Gas station: complete circular tour?"},
+{id:608,cat:"greedy",diff:"medium",q:"Jump Game: reach last index?"},
+{id:609,cat:"greedy",diff:"medium",q:"Jump Game II: min jumps to end."},
+{id:610,cat:"greedy",diff:"medium",q:"Assign cookies: max content children."},
+{id:611,cat:"greedy",diff:"medium",q:"Non-overlapping intervals: min removals."},
+{id:612,cat:"greedy",diff:"medium",q:"Min arrows to burst balloons."},
+{id:613,cat:"greedy",diff:"medium",q:"Partition Labels: each letter in one part."},
+{id:614,cat:"greedy",diff:"medium",q:"Queue reconstruction by height."},
+{id:615,cat:"greedy",diff:"medium",q:"Lemonade change for everyone?"},
+{id:616,cat:"greedy",diff:"hard",q:"Candy distribution by ratings."},
+{id:617,cat:"greedy",diff:"medium",q:"Task Scheduler with cooldown (greedy)."},
+{id:618,cat:"greedy",diff:"medium",q:"Maximum meetings in one room."},
+{id:619,cat:"greedy",diff:"medium",q:"Optimal merge pattern."},
+{id:620,cat:"greedy",diff:"hard",q:"Min cost to hire K workers."},
+{id:621,cat:"greedy",diff:"medium",q:"Boats to save people."},
+{id:622,cat:"greedy",diff:"easy",q:"Buy/sell stock II (greedy)."},
+{id:623,cat:"greedy",diff:"hard",q:"Rearrange string (greedy + heap)."},
+{id:624,cat:"greedy",diff:"medium",q:"Smallest number with given digit sum."},
+{id:625,cat:"greedy",diff:"medium",q:"Max product of increasing subseq size 3."},
+{id:626,cat:"greedy",diff:"hard",q:"Min increment to make array unique."},
+{id:627,cat:"greedy",diff:"medium",q:"Greedy vs DP: when does greedy fail?"},
+{id:628,cat:"greedy",diff:"medium",q:"Bag of tokens: maximize score."},
+{id:629,cat:"greedy",diff:"hard",q:"Patching Array: min patches for [1,n]."},
+{id:630,cat:"greedy",diff:"medium",q:"Remove duplicate letters (lexicographic)."},
+{id:631,cat:"sliding",diff:"easy",q:"Max sum subarray of size K."},
+{id:632,cat:"sliding",diff:"easy",q:"Average of all subarrays of size K."},
+{id:633,cat:"sliding",diff:"medium",q:"Smallest subarray with sum ≥ S."},
+{id:634,cat:"sliding",diff:"medium",q:"Longest substring with ≤ K distinct chars."},
+{id:635,cat:"sliding",diff:"medium",q:"Longest substring without repeating chars."},
+{id:636,cat:"sliding",diff:"medium",q:"Fruits into baskets (≤ 2 types)."},
+{id:637,cat:"sliding",diff:"hard",q:"Min window substring containing all chars."},
+{id:638,cat:"sliding",diff:"medium",q:"Longest repeating char replacement (K changes)."},
+{id:639,cat:"sliding",diff:"medium",q:"Max consecutive ones III (flip K zeros)."},
+{id:640,cat:"sliding",diff:"medium",q:"Permutation in string: s2 contains perm of s1?"},
+{id:641,cat:"sliding",diff:"medium",q:"Find all anagrams of pattern in string."},
+{id:642,cat:"sliding",diff:"easy",q:"Two Sum in sorted array (two pointers)."},
+{id:643,cat:"sliding",diff:"medium",q:"3Sum with sorting + two pointers."},
+{id:644,cat:"sliding",diff:"medium",q:"3Sum closest to target."},
+{id:645,cat:"sliding",diff:"medium",q:"Container with most water (two pointer)."},
+{id:646,cat:"sliding",diff:"medium",q:"Trapping rain water (two pointer)."},
+{id:647,cat:"sliding",diff:"medium",q:"Remove duplicates from sorted array."},
+{id:648,cat:"sliding",diff:"easy",q:"Squaring sorted array (negatives present)."},
+{id:649,cat:"sliding",diff:"medium",q:"Dutch National Flag (three pointers)."},
+{id:650,cat:"sliding",diff:"medium",q:"Triplet sum close to target."},
+{id:651,cat:"sliding",diff:"medium",q:"Subarrays with product < K."},
+{id:652,cat:"sliding",diff:"hard",q:"Substring = concatenation of all words."},
+{id:653,cat:"sliding",diff:"medium",q:"Count nice subarrays (K odd numbers)."},
+{id:654,cat:"sliding",diff:"medium",q:"Binary subarrays with sum = goal."},
+{id:655,cat:"sliding",diff:"hard",q:"Sliding window maximum (deque)."},
+{id:656,cat:"sliding",diff:"medium",q:"Min size subarray sum ≥ target."},
+{id:657,cat:"sliding",diff:"medium",q:"Max points from cards (sliding window)."},
+{id:658,cat:"sliding",diff:"hard",q:"Subarrays with ≤ K different integers."},
+{id:659,cat:"sliding",diff:"medium",q:"Grumpy bookstore owner."},
+{id:660,cat:"sliding",diff:"medium",q:"Frequency of most frequent element (K inc)."},
+{id:661,cat:"bits",diff:"easy",q:"Check even/odd using bitwise AND."},
+{id:662,cat:"bits",diff:"easy",q:"Swap two numbers using XOR."},
+{id:663,cat:"bits",diff:"easy",q:"Power of 2 check using bits."},
+{id:664,cat:"bits",diff:"medium",q:"Count set bits (Hamming Weight)."},
+{id:665,cat:"bits",diff:"medium",q:"Single non-duplicate (others appear twice)."},
+{id:666,cat:"bits",diff:"medium",q:"Two non-repeating elements (others twice)."},
+{id:667,cat:"bits",diff:"hard",q:"Single element (others appear 3 times)."},
+{id:668,cat:"bits",diff:"medium",q:"Reverse bits of integer."},
+{id:669,cat:"bits",diff:"medium",q:"Position of rightmost set bit."},
+{id:670,cat:"bits",diff:"medium",q:"Toggle Kth bit."},
+{id:671,cat:"bits",diff:"medium",q:"Total set bits from 1 to N."},
+{id:672,cat:"bits",diff:"medium",q:"XOR of 1 to N (pattern)."},
+{id:673,cat:"bits",diff:"medium",q:"Missing number using XOR."},
+{id:674,cat:"bits",diff:"hard",q:"Max XOR of two numbers (Trie approach)."},
+{id:675,cat:"bits",diff:"medium",q:"Subsets generation using bitmask."},
+{id:676,cat:"bits",diff:"medium",q:"Power set via bit manipulation."},
+{id:677,cat:"bits",diff:"hard",q:"Bitmask DP: Traveling Salesman."},
+{id:678,cat:"bits",diff:"medium",q:"Hamming distance between two integers."},
+{id:679,cat:"bits",diff:"medium",q:"Divide without `/`, `*`, `%`."},
+{id:680,cat:"bits",diff:"hard",q:"Min flips: A OR B = C."},
+{id:681,cat:"tries",diff:"medium",q:"Trie: insert, search, startsWith."},
+{id:682,cat:"tries",diff:"medium",q:"Word Search II: dictionary words in grid (Trie)."},
+{id:683,cat:"tries",diff:"medium",q:"Longest common prefix using Trie."},
+{id:684,cat:"tries",diff:"hard",q:"Max XOR using Trie."},
+{id:685,cat:"tries",diff:"medium",q:"Count distinct substrings (Trie)."},
+{id:686,cat:"tries",diff:"hard",q:"Auto-complete using Trie."},
+{id:687,cat:"tries",diff:"hard",q:"Palindrome pairs (Trie)."},
+{id:688,cat:"tries",diff:"medium",q:"Add/Search words with wildcard `.`."},
+{id:689,cat:"tries",diff:"hard",q:"Segment Tree: range sum + update."},
+{id:690,cat:"tries",diff:"hard",q:"Segment Tree with lazy propagation."},
+{id:691,cat:"tries",diff:"hard",q:"Fenwick Tree (BIT) for prefix sums."},
+{id:692,cat:"tries",diff:"hard",q:"Range min/max query: Sparse Table."},
+{id:693,cat:"tries",diff:"hard",q:"Suffix Array for pattern search."},
+{id:694,cat:"tries",diff:"hard",q:"LRU Cache (OrderedDict / LL + HashMap)."},
+{id:695,cat:"tries",diff:"hard",q:"LFU Cache implementation."},
+{id:696,cat:"tries",diff:"medium",q:"Bloom Filter concept."},
+{id:697,cat:"tries",diff:"hard",q:"Skip List: insert, search, delete."},
+{id:698,cat:"tries",diff:"hard",q:"DSU with path compression."},
+{id:699,cat:"tries",diff:"hard",q:"Count of range sum (Fenwick/Segment)."},
+{id:700,cat:"tries",diff:"medium",q:"Insert, delete, getRandom in O(1)."},
+];
+
+// ═══════ STORAGE ═══════
+const KEY = "py_dsa_700_v3";
+function loadProgress() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
+function saveProgress(p) { try { localStorage.setItem(KEY, JSON.stringify(p)); } catch {} }
+
+// ═══════ APP ═══════
+function App() {
+  const [progress, setProgress] = useState(loadProgress);
+  const [tab, setTab] = useState("dsa");
+  const [cat, setCat] = useState("all");
+  const [diff, setDiff] = useState("all");
+  const [expandedQ, setExpandedQ] = useState(null);
+  const [search, setSearch] = useState("");
+  const [view, setView] = useState("questions");
+  const [statusF, setStatusF] = useState("all");
+
+  useEffect(() => { saveProgress(progress); }, [progress]);
+
+  const questions = tab === "python" ? PY_QS : DSA_QS;
+  const cats = tab === "python" ? PY_CATS : DSA_CATS;
+  const totalQ = questions.length;
+
+  const toggle = useCallback((id) => {
+    setProgress(p => {
+      const c = p[id] || "none";
+      const n = c === "none" ? "done" : c === "done" ? "review" : "none";
+      const u = {...p}; n === "none" ? delete u[id] : u[id] = n; return u;
+    });
+  }, []);
+
+  const filtered = useMemo(() => questions.filter(q => {
+    if (cat !== "all" && q.cat !== cat) return false;
+    if (diff !== "all" && q.diff !== diff) return false;
+    if (search && !q.q.toLowerCase().includes(search.toLowerCase())) return false;
+    if (statusF === "done" && progress[q.id] !== "done") return false;
+    if (statusF === "review" && progress[q.id] !== "review") return false;
+    if (statusF === "pending" && progress[q.id]) return false;
+    return true;
+  }), [questions, cat, diff, search, statusF, progress]);
+
+  const done = useMemo(() => questions.filter(q => progress[q.id] === "done").length, [questions, progress]);
+  const rev = useMemo(() => questions.filter(q => progress[q.id] === "review").length, [questions, progress]);
+  const pct = Math.round((done / totalQ) * 100);
+
+  const catStats = useMemo(() => cats.map(c => {
+    const qs = questions.filter(q => q.cat === c.id);
+    return {...c, total: qs.length, done: qs.filter(q => progress[q.id] === "done").length, review: qs.filter(q => progress[q.id] === "review").length};
+  }), [cats, questions, progress]);
+
+  const diffStats = useMemo(() => Object.keys(DIFF).map(d => {
+    const qs = questions.filter(q => q.diff === d);
+    const dn = qs.filter(q => progress[q.id] === "done").length;
+    return {key:d, label:DIFF[d], total:qs.length, done:dn, pct: qs.length ? Math.round((dn/qs.length)*100) : 0};
+  }), [questions, progress]);
+
+  const gDone = PY_QS.filter(q => progress[q.id]==="done").length + DSA_QS.filter(q => progress[q.id]==="done").length;
+
+  const resetTab = () => {
+    if (confirm(`Reset all ${tab==="python"?"Python":"DSA"} progress?`)) {
+      setProgress(p => { const u={...p}; questions.forEach(q => delete u[q.id]); return u; });
+    }
+  };
+
+  return (
+    <div style={{minHeight:"100vh"}}>
+      <div className="top-section">
+        <div className="top-inner">
+          <div>
+            <h1 className="app-title">🐍 Python & DSA Mastery</h1>
+            <p className="app-sub">700 QUESTIONS • {gDone} COMPLETED • {Math.round((gDone/700)*100)}% OVERALL</p>
+          </div>
+          <div style={{display:"flex",gap:6}}>
+            <button className={`btn ${view==="stats"?"accent":""}`} onClick={()=>setView(view==="stats"?"questions":"stats")}>
+              {view==="stats"?"📋 Questions":"📊 Stats"}
+            </button>
+            <button className="btn danger" onClick={resetTab}>↺ Reset</button>
+          </div>
+        </div>
+        <div className="tab-row">
+          <button className={`tab-btn ${tab==="python"?"active-py":""}`} onClick={()=>{setTab("python");setCat("all");setDiff("all");setSearch("");setStatusF("all");}}>🐍 Python (200)</button>
+          <button className={`tab-btn ${tab==="dsa"?"active-dsa":""}`} onClick={()=>{setTab("dsa");setCat("all");setDiff("all");setSearch("");setStatusF("all");}}>🧠 DSA (500)</button>
+        </div>
+        <div className="prog-wrap">
+          <div className="prog-info">
+            <span><span style={{color:"var(--green)",fontWeight:700}}>{done}</span> done · <span style={{color:"var(--amber)",fontWeight:700}}>{rev}</span> review · <span style={{opacity:.5}}>{totalQ-done-rev}</span> left</span>
+            <span className="prog-pct">{pct}%</span>
+          </div>
+          <div className="prog-bar"><div className={`prog-fill ${tab==="python"?"py":"dsa"}`} style={{width:`${pct}%`}}/></div>
+        </div>
+      </div>
+
+      {view === "stats" ? (
+        <div style={{padding:20}}>
+          <h2 style={{fontSize:14,fontWeight:700,color:"var(--text-secondary)",marginBottom:14}}>Category Breakdown</h2>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(240px,1fr))",gap:8}}>
+            {catStats.map(c => (
+              <div key={c.id} className="stat-card" style={{borderColor:c.color+"22"}}>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
+                  <span style={{fontSize:12,fontWeight:700}}>{c.icon} {c.label}</span>
+                  <span style={{fontSize:12,color:c.color,fontWeight:700}}>{c.done}/{c.total}</span>
+                </div>
+                <div className="stat-minibar"><div style={{height:"100%",width:`${c.total?(c.done/c.total)*100:0}%`,background:c.color,borderRadius:99,transition:"width .4s"}}/></div>
+                {c.review>0 && <p style={{fontSize:10,color:"var(--amber)",marginTop:5,marginBottom:0}}>⚡ {c.review} to review</p>}
+              </div>
+            ))}
+          </div>
+          <h2 style={{fontSize:14,fontWeight:700,color:"var(--text-secondary)",margin:"22px 0 12px"}}>Difficulty Breakdown</h2>
+          <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
+            {diffStats.map(d => (
+              <div key={d.key} className="diff-card" style={{borderColor:DC[d.key]+"22"}}>
+                <div style={{fontSize:28,fontWeight:800,color:DC[d.key]}}>{d.pct}%</div>
+                <div style={{fontSize:12,marginTop:3,color:"var(--text-secondary)"}}>{d.label}</div>
+                <div style={{fontSize:10,color:"var(--text-muted)",marginTop:1}}>{d.done}/{d.total}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="main-content" style={{padding:"10px 20px 24px"}}>
+          <input className="search-input" type="text" placeholder="🔍  Search questions..." value={search} onChange={e=>setSearch(e.target.value)}/>
+          <div style={{display:"flex",gap:4,flexWrap:"wrap",marginBottom:5}}>
+            <Chip active={cat==="all"} onClick={()=>setCat("all")} color="var(--text-muted)">All</Chip>
+            {cats.map(c => <Chip key={c.id} active={cat===c.id} onClick={()=>setCat(c.id)} color={c.color}>{c.icon} {c.label}</Chip>)}
+          </div>
+          <div style={{display:"flex",gap:4,flexWrap:"wrap",marginBottom:4}}>
+            <Chip active={diff==="all"} onClick={()=>setDiff("all")} color="var(--text-muted)">All Levels</Chip>
+            {Object.entries(DIFF).map(([k,v])=><Chip key={k} active={diff===k} onClick={()=>setDiff(k)} color={DC[k]}>{v}</Chip>)}
+          </div>
+          <div style={{display:"flex",gap:4,flexWrap:"wrap",marginBottom:10}}>
+            <Chip active={statusF==="all"} onClick={()=>setStatusF("all")} color="var(--text-muted)">All Status</Chip>
+            <Chip active={statusF==="done"} onClick={()=>setStatusF("done")} color="var(--green)">✓ Done</Chip>
+            <Chip active={statusF==="review"} onClick={()=>setStatusF("review")} color="var(--amber)">↻ Review</Chip>
+            <Chip active={statusF==="pending"} onClick={()=>setStatusF("pending")} color="var(--text-secondary)">○ Pending</Chip>
+          </div>
+          <p style={{fontSize:11,color:"var(--text-muted)",marginBottom:8}}>Showing {filtered.length} questions</p>
+          <div style={{display:"flex",flexDirection:"column",gap:4}}>
+            {filtered.map(q => <QCard key={q.id} q={q} cats={cats} progress={progress} expanded={expandedQ===q.id} onExpand={()=>setExpandedQ(expandedQ===q.id?null:q.id)} onToggle={()=>toggle(q.id)}/>)}
+          </div>
+          {filtered.length===0 && <div className="empty-state"><p style={{fontSize:16}}>No questions match</p><p style={{fontSize:12,marginTop:4}}>Try adjusting your filters</p></div>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function QCard({q, cats, progress, expanded, onExpand, onToggle}) {
+  const st = progress[q.id] || "none";
+  const c = cats.find(c => c.id === q.cat);
+  return (
+    <div className={`q-card ${st !== "none" ? st : ""}`} onClick={onExpand}>
+      <div style={{display:"flex",alignItems:"flex-start",gap:9}}>
+        <button className={`status-btn ${st !== "none" ? st : ""}`} onClick={e=>{e.stopPropagation();onToggle();}}>
+          {st==="done"?"✓":st==="review"?"↻":""}
+        </button>
+        <div style={{flex:1,minWidth:0}}>
+          <div style={{display:"flex",alignItems:"center",gap:5,flexWrap:"wrap",marginBottom:3}}>
+            <span style={{fontSize:9,fontWeight:700,color:"var(--text-dim)"}}>#{q.id}</span>
+            <span className="badge" style={{background:DC[q.diff]+"18",color:DC[q.diff]}}>{DIFF[q.diff].toUpperCase()}</span>
+            {c && <span className="badge" style={{background:c.color+"18",color:c.color}}>{c.icon} {c.label}</span>}
+          </div>
+          <p style={{margin:0,fontSize:12,lineHeight:1.5,color:st==="done"?"var(--text-secondary)":"var(--text-primary)",textDecoration:st==="done"?"line-through":"none",textDecorationColor:"var(--border-light)"}}>{q.q}</p>
+          {expanded && (
+            <div className="expand" style={{marginTop:8,padding:"9px 11px",background:"var(--bg-deep)",borderRadius:7,border:"1px solid var(--border)"}}>
+              <p style={{margin:0,fontSize:11,color:"var(--text-muted)",lineHeight:1.6}}>
+                📝 Practice this in your IDE. Click status: <span style={{color:"var(--border-light)"}}>○</span> → <span style={{color:"var(--green)"}}>✓ Done</span> → <span style={{color:"var(--amber)"}}>↻ Review</span> → <span style={{color:"var(--border-light)"}}>○</span>
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Chip({children, active, onClick, color}) {
+  return <button className={`chip ${active?"active":""}`} style={{borderColor:active?color:"",background:active?color+"20":"",color:active?color:""}} onClick={onClick}>{children}</button>;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
